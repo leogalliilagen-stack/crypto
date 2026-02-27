@@ -4,8 +4,12 @@ const MongoStore = require('connect-mongo');
 const bcrypt = require('bcryptjs');
 const path = require('path');
 const bodyParser = require('body-parser');
-const db = require('./database-mongodb');
+
+// Choose between MongoDB or SQLite backend depending on environment
 require('dotenv').config();
+const useMongo = !!process.env.MONGODB_URI;
+const db = useMongo ? require('./database-mongodb') : require('./database');
+
 
 const app = express();
 
@@ -17,16 +21,22 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Session-Konfiguration
 const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/crypto-purps';
 
-app.use(session({
-  store: MongoStore.create({
-    mongoUrl: mongoUri,
-    touchAfter: 24 * 3600
-  }),
+const sessionOptions = {
   secret: process.env.SESSION_SECRET || 'purps-crypto-secret-key',
   resave: false,
   saveUninitialized: false,
   cookie: { maxAge: 24 * 60 * 60 * 1000, sameSite: 'lax' }
-}));
+};
+if (useMongo) {
+  sessionOptions.store = MongoStore.create({
+    mongoUrl: mongoUri,
+    touchAfter: 24 * 3600
+  });
+} else {
+  console.warn('MongoDB URI not set, using default memory session store.');
+}
+
+app.use(session(sessionOptions));
 
 // Routes
 app.get('/', (req, res) => {
