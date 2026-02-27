@@ -556,9 +556,7 @@
     return createResponse(404, { error: 'Route nicht gefunden' });
   }
 
-  const useMock =
-    window.location.hostname.endsWith('github.io') ||
-    window.location.protocol === 'file:';
+  const useMock = true;
 
   window.PurpsApi = {
     fetch: async function (path, options) {
