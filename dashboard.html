@@ -647,8 +647,12 @@
     </div>
   </div>
 
+  <script src="mock-api.js"></script>
   <script>
     let currentCoinId = null;
+    function apiFetch(path, options = {}) {
+      return window.PurpsApi.fetch(path, options);
+    }
 
     function getPriceMultipliers(startPrice) {
       // 3-stellige (100€+): +4% Kauf, -5% Verkauf
@@ -664,7 +668,7 @@
 
     async function loadUserInfo() {
       try {
-        const response = await fetch('/api/user');
+        const response = await apiFetch('/api/user');
         const data = await response.json();
         document.getElementById('username').textContent = data.username;
         document.getElementById('balance').textContent = data.balance.toFixed(2) + '€';
@@ -681,7 +685,7 @@
     async function loadCoins() {
       try {
         console.log('Loading coins...');
-        const response = await fetch('/api/coins');
+        const response = await apiFetch('/api/coins');
         
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
@@ -719,7 +723,7 @@
 
         // Lade Portfolio-Informationen
         coins.forEach(coin => {
-          fetch(`/api/coin/${coin.id}`)
+          apiFetch(`/api/coin/${coin.id}`)
             .then(r => r.json())
             .then(data => {
               const amountEl = document.getElementById(`amount-${coin.id}`);
@@ -742,7 +746,7 @@
 
     async function updateCoinPrices() {
       try {
-        const response = await fetch('/api/coins');
+        const response = await apiFetch('/api/coins');
         const coins = await response.json();
 
         coins.forEach(coin => {
@@ -759,7 +763,7 @@
     async function openCoinModal(coinId, coin) {
       currentCoinId = coinId;
       try {
-        const response = await fetch(`/api/coin/${coinId}`);
+        const response = await apiFetch(`/api/coin/${coinId}`);
         const data = await response.json();
 
         document.getElementById('coinModalTitle').textContent = data.name;
@@ -787,7 +791,7 @@
 
     async function buyCoin() {
       try {
-        const response = await fetch('/api/buy-coin', {
+        const response = await apiFetch('/api/buy-coin', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ coinId: currentCoinId })
@@ -840,7 +844,7 @@
 
     async function sellCoin() {
       try {
-        const response = await fetch('/api/sell-coin', {
+        const response = await apiFetch('/api/sell-coin', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ coinId: currentCoinId })
@@ -923,7 +927,7 @@
       }
 
       try {
-        const response = await fetch('/api/request-withdrawal', {
+        const response = await apiFetch('/api/request-withdrawal', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ amount, iban })
@@ -974,7 +978,7 @@
 
     async function loadAccounts() {
       try {
-        const response = await fetch('/api/admin/accounts');
+        const response = await apiFetch('/api/admin/accounts');
         const accounts = await response.json();
         const list = document.getElementById('accountsList');
 
@@ -1046,7 +1050,7 @@
       }
 
       try {
-        const response = await fetch('/api/admin/add-balance', {
+        const response = await apiFetch('/api/admin/add-balance', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ userId, amount })
@@ -1079,7 +1083,7 @@
       }
 
       try {
-        const response = await fetch('/api/admin/remove-balance', {
+        const response = await apiFetch('/api/admin/remove-balance', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ userId, amount })
@@ -1106,7 +1110,7 @@
       const endpoint = isCurrentlyAdmin ? `/api/admin/remove-admin/${userId}` : `/api/admin/make-admin/${userId}`;
 
       try {
-        const response = await fetch(endpoint, {
+        const response = await apiFetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' }
         });
@@ -1129,7 +1133,7 @@
       }
 
       try {
-        const response = await fetch(`/api/admin/delete-account/${userId}`, {
+        const response = await apiFetch(`/api/admin/delete-account/${userId}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' }
         });
@@ -1161,7 +1165,7 @@
       }
 
       try {
-        const response = await fetch(`/api/admin/reset-password/${userId}`, {
+        const response = await apiFetch(`/api/admin/reset-password/${userId}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ password: newPassword })
@@ -1182,7 +1186,7 @@
 
     async function loadWithdrawals() {
       try {
-        const response = await fetch('/api/admin/withdrawals');
+        const response = await apiFetch('/api/admin/withdrawals');
         const withdrawals = await response.json();
         const list = document.getElementById('withdrawalsList');
 
@@ -1217,7 +1221,7 @@
 
     async function approveWithdrawal(withdrawalId) {
       try {
-        const response = await fetch(`/api/admin/approve-withdrawal/${withdrawalId}`, { method: 'POST' });
+        const response = await apiFetch(`/api/admin/approve-withdrawal/${withdrawalId}`, { method: 'POST' });
         const data = await response.json();
         if (response.ok) {
           loadWithdrawals();
@@ -1229,7 +1233,7 @@
 
     async function rejectWithdrawal(withdrawalId) {
       try {
-        const response = await fetch(`/api/admin/reject-withdrawal/${withdrawalId}`, { method: 'POST' });
+        const response = await apiFetch(`/api/admin/reject-withdrawal/${withdrawalId}`, { method: 'POST' });
         const data = await response.json();
         if (response.ok) {
           loadWithdrawals();
@@ -1241,8 +1245,8 @@
 
     async function logout() {
       try {
-        await fetch('/api/logout', { method: 'POST' });
-        window.location.href = '/';
+        await apiFetch('/api/logout', { method: 'POST' });
+        window.location.href = 'index.html';
       } catch (error) {
         console.error('Fehler beim Logout:', error);
       }
@@ -1251,7 +1255,7 @@
     // Prüfe ob Admin
     async function checkAdmin() {
       try {
-        const response = await fetch('/api/user');
+        const response = await apiFetch('/api/user');
         const data = await response.json();
         if (data.is_admin === 1) {
           document.getElementById('adminBtn').style.display = 'block';

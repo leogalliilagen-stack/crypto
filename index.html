@@ -254,7 +254,12 @@
     </div>
   </div>
 
+  <script src="mock-api.js"></script>
   <script>
+    function apiFetch(path, options = {}) {
+      return window.PurpsApi.fetch(path, options);
+    }
+
     function toggleForm() {
       const loginForm = document.getElementById('loginForm');
       const registerForm = document.getElementById('registerForm');
@@ -297,7 +302,7 @@
       }
 
       try {
-        const response = await fetch('/api/login', {
+        const response = await apiFetch('/api/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, phone, password })
@@ -306,7 +311,7 @@
         const data = await response.json();
 
         if (response.ok) {
-          window.location.href = '/dashboard';
+          window.location.href = 'dashboard.html';
         } else {
           showError('loginUsernameError', data.error || 'Login fehlgeschlagen');
         }
@@ -335,7 +340,7 @@
       }
 
       try {
-        const response = await fetch('/api/register', {
+        const response = await apiFetch('/api/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password, phone })
