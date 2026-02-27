@@ -4,6 +4,7 @@ const MongoStore = require('connect-mongo');
 const bcrypt = require('bcryptjs');
 const path = require('path');
 const bodyParser = require('body-parser');
+const cors = require('cors');
 
 // Choose between MongoDB or SQLite backend depending on environment
 require('dotenv').config();
@@ -12,8 +13,16 @@ const db = useMongo ? require('./database-mongodb') : require('./database');
 
 
 const app = express();
+const isProduction = process.env.NODE_ENV === 'production';
+const frontendOrigin = process.env.FRONTEND_ORIGIN || 'https://leogalliilagen-stack.github.io';
+
+app.set('trust proxy', 1);
 
 // Middleware
+app.use(cors({
+  origin: [frontendOrigin, 'http://localhost:3000', 'http://127.0.0.1:3000'],
+  credentials: true
+}));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -25,7 +34,11 @@ const sessionOptions = {
   secret: process.env.SESSION_SECRET || 'purps-crypto-secret-key',
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 24 * 60 * 60 * 1000, sameSite: 'lax' }
+  cookie: {
+    maxAge: 24 * 60 * 60 * 1000,
+    sameSite: isProduction ? 'none' : 'lax',
+    secure: isProduction
+  }
 };
 if (useMongo) {
   sessionOptions.store = MongoStore.create({

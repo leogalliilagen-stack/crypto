@@ -255,6 +255,17 @@
   </div>
 
   <script>
+    const API_BASE = window.location.hostname.endsWith('github.io')
+      ? 'https://crypto-purps.onrender.com'
+      : '';
+
+    function apiFetch(path, options = {}) {
+      return fetch(`${API_BASE}${path}`, {
+        credentials: 'include',
+        ...options
+      });
+    }
+
     function toggleForm() {
       const loginForm = document.getElementById('loginForm');
       const registerForm = document.getElementById('registerForm');
@@ -297,7 +308,7 @@
       }
 
       try {
-        const response = await fetch('/api/login', {
+        const response = await apiFetch('/api/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, phone, password })
@@ -306,7 +317,7 @@
         const data = await response.json();
 
         if (response.ok) {
-          window.location.href = '/dashboard';
+          window.location.href = 'dashboard.html';
         } else {
           showError('loginUsernameError', data.error || 'Login fehlgeschlagen');
         }
@@ -335,7 +346,7 @@
       }
 
       try {
-        const response = await fetch('/api/register', {
+        const response = await apiFetch('/api/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password, phone })

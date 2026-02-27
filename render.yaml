@@ -8,7 +8,5 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: MONGODB_URI
-        fromDatabase:
-          name: mongodb
-          property: connectionString
+      - key: FRONTEND_ORIGIN
+        value: https://leogalliilagen-stack.github.io
